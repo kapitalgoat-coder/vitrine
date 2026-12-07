@@ -34,16 +34,16 @@ typedef struct {
 // The repo's folders (each with the README's table and, for the light one, a manifest.json; upload those exact
 // files, as a recompile changes coremldata.bin), the weights last so the small files fail first.
 enum { kFileCount = 5 };
-// The full model is anvuew's BS-RoFormer karaoke at a four-second window (its lead is what Sing takes out), the compiled
-// model's five files from this repo's anvuew-ane-4s-model release (kAnvuewRelease; the path's "/" is "__" there).
+// The full model is anvuew's BS-RoFormer karaoke at a 3-second window (its lead is what Sing takes out), the compiled
+// model's five files from this repo's anvuew-ane-3s-model release (kAnvuewRelease; the path's "/" is "__" there).
 static const SGSingFile kFullFiles[kFileCount] = {
-    {@"metadata.json", 2286, "57ea97f04565cadbbe344624c58a6db8b83f06dbf441c4907f02e5ad5ddc6020"},
-    {@"coremldata.bin", 431, "b2d9508846fa256493491d7fd19fd76a0a4bef813996d4d6299bd77a4195fc55"},
-    {@"analytics/coremldata.bin", 243, "fb7c7863ac5a6c8b207d8fe147764284eb63e0799fec015da3f8d89fe5197e45"},
-    {@"model.mil", 2718292, "dfc4540c979c407323f79264da312ac530cc5f67063a7b12b2fab793e67693df"},
-    {@"weights/weight.bin", 108915410, "5741039787d3a14bc78b9039824117bde6cc213f71a9d6f99b311741a4c516b2"},
+    {@"metadata.json", 2286, "5ccf74039b41992d0483a2b51940df5007d662a55e67de208d3360f4c62aa9df"},
+    {@"coremldata.bin", 431, "d33acbb0379358c52481d609a5373cca9dde3238bde96b8af80228601f01d0fc"},
+    {@"analytics/coremldata.bin", 243, "204c7af599e61a61cf9dba87d0a933c2b6a8c4fe609b5a20869e54423c9aa93e"},
+    {@"model.mil", 2718279, "b53d310ede94e34bc49541e2c72dcc58639d520e71cd08cae54f341eeddd3582"},
+    {@"weights/weight.bin", 107126606, "53a8f6f30ff78d06310eb18a5bb4529f0f250438a94da7d57cb048c568ea8427"},
 };
-static NSString *const kAnvuewRelease = @"https://github.com/Clone5030/vitrine/releases/download/anvuew-ane-4s-model/";
+static NSString *const kAnvuewRelease = @"https://github.com/Clone5030/vitrine/releases/download/anvuew-ane-3s-model/";
 // Mini-BS-RoFormer-18M's vocals, harness/sing/export_light.py.
 static const SGSingFile kLightFiles[kFileCount] = {
     {@"metadata.json", 2383, "757200c870bd4c5e5b70130c9edbd60029bd81c779b504c57ddcd624597f30e9"},
@@ -63,7 +63,7 @@ typedef struct {
 // Indexed by SGSingModelKind. The full model's names are the ones it had before there was a choice.
 static const SGSingModelFiles kModels[] = {
     // A folder of its own: the two-second model that was separator-ane.mlmodelc stays on the phone, untouched.
-    {@"separator-anvuew-4s.mlmodelc", @"download-anvuew-4s", @"spotifyglass.sing.anvuew4s.downloadPaused", kFullFiles},
+    {@"separator-anvuew-3s.mlmodelc", @"download-anvuew-3s", @"spotifyglass.sing.anvuew3s.downloadPaused", kFullFiles},
     {@"separator-light.mlmodelc", @"download-light", @"spotifyglass.sing.light.downloadPaused", kLightFiles},
 };
 // The old model's, checked by size only: it was checked as it came in.

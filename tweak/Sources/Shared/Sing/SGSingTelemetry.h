@@ -13,3 +13,5 @@
 void SGSingTelemetryWindow(SGSingEngine *engine, double seconds, int windowFrames);
 // A window the model failed, with the reason.
 void SGSingTelemetryFailed(NSString *why);
+// Starts the reports at launch, so they also post while Karaoke is not running (every 3 minutes, and at once for an event such as a pause).
+void SGSingTelemetryBegin(void);

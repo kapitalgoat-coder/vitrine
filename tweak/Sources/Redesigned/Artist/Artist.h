@@ -22,6 +22,8 @@
 
 // Apple Music's logo in place of the artist's name (ArtistHeader.x); on until switched off.
 #define SGRKeyArtistLogo @"spotifyglass.redesign.artist.logo"
+// Cinematic artist video header: animated video instead of static photo (ArtistVideo.x); on until switched off.
+#define SGRKeyArtistVideo @"spotifyglass.redesign.artist.video"
 // What the redesign takes off the page, on until switched off: the videos in the Music list (ArtistSections.x)
 // and the Music / Video / Merch strip (ArtistField.x).
 #define SGRKeyArtistHideVideos @"spotifyglass.redesign.artist.hide.videos"

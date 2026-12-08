@@ -6,6 +6,9 @@
 
 UIViewController *SGRArtistSettingsPage(void) {
     return [[SGModPage alloc] initWithTitle:@"Artists" intro:SGRestartNote sections:@[
+        SGNotedSection(@"Cinematic", @[
+            SGSwitchRow(@"Artist video", @"Animated profile video instead of static photo", SGRKeyArtistVideo),
+        ], @"Videos are fetched from Apple Music. Respects Reduce Motion and Low Power Mode."),
         SGNotedSection(@"Apple Music", @[
             SGSwitchRow(@"Artist logos", @"In place of the name on an artist's page", SGRKeyArtistLogo),
         ], @"Only the artist's name is sent to Apple Music."),

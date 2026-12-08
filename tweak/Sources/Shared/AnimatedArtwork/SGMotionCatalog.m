@@ -497,6 +497,57 @@ void SGMotionArtistLogo(NSString *artist, CGFloat pixels, void (^done)(UIImage *
     lookUp([@"logo\n" stringByAppendingString:artistKey], ^(UIImage *logo) { done(logo); }, ^(void (^answer)(id, BOOL)) {
         search(@"artists", artist, @"editorialArtwork", YES, ^(NSArray *found, BOOL answered) {
             if (!answered) {
+
+#pragma mark - artist videos
+
+// Artist video from Apple Music's editorial content. The artist's profile video (cinematic, looping)
+// is fetched and stored like album animated covers. Returns nil if the artist has no video.
+void SGMotionArtistVideo(NSString *artist, CGFloat pixels, void (^done)(NSURL *file)) {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ SGMotionArtistVideo(artist, pixels, done); });
+        return;
+    }
+    NSString *artistKey = SGMotionNameKey(artist);
+    if (!artistKey.length) {
+        done(nil);
+        return;
+    }
+    NSString *key = [NSString stringWithFormat:@"artist_video\n%ld\n%@", (long)lround(pixels), artistKey];
+    lookUp(key, ^(NSURL *remote) { SGMotionFile(remote, done); }, ^(void (^answer)(id, BOOL)) {
+        search(@"artists", artist, @"editorialVideo", YES, ^(NSArray *found, BOOL answered) {
+            if (!answered) {
+                answer(nil, NO);
+                return;
+            }
+            // Find the artist's profile video from editorialVideo
+            NSURL *master = nil;
+            for (id result in found) {
+                id attributes = dig(result, @"attributes");
+                id artistName = dig(attributes, @"name");
+                if (![artistName isKindOfClass:NSString.class] || !sameArtist(artistKey, SGMotionNameKey(artistName))) continue;
+
+                id editorialVideo = dig(attributes, @"editorialVideo");
+                // Try different video types: profileVideo, artistVideo, or generic video
+                NSArray<NSString *> *videoKeys = @[@"profileVideo/video", @"artistVideo/video", @"video"];
+                for (NSString *videoKey in videoKeys) {
+                    id video = dig(editorialVideo, videoKey);
+                    if ([video isKindOfClass:NSString.class] && [video length]) {
+                        master = [NSURL URLWithString:video];
+                        break;
+                    }
+                }
+                if (master) break;
+            }
+            SGLog(@"motion: artist %@ has %@", artist, master ? @"a profile video" : @"no profile video");
+            if (!master) {
+                answer(nil, YES);
+                return;
+            }
+            wholeFileOf(master, pixels, answer);
+        });
+    });
+}
+
                 answer(nil, NO);
                 return;
             }

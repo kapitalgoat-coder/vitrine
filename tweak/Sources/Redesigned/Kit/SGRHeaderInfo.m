@@ -184,6 +184,7 @@ static char kInfoGlassKey, kInfoDimKey;
     UIImageView *_picture;   // the creator's, round, before the name
     __weak UIImageView *_pictureSource;
     UIImage *_titleImage;   // what the title's place is laid out for; the logo keeps its picture while it fades out
+    UIView *_verifiedBadge;   // the verified badge next to the title
     SGRMirrorButton *_shuffle, *_trailing, *_download;
     UIScrollView *_leadingControls;
     SGRInfoButton *_artistDownload;
@@ -196,6 +197,7 @@ static char kInfoGlassKey, kInfoDimKey;
     // contentHeightForWidth:'s last answer, for _measuredWidth; a negative width is none. Cleared when the text or
     // the title picture changes, the only things it measures.
     CGFloat _measuredWidth, _measuredHeight;
+    BOOL _verified;   // whether the verified badge is shown
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -215,6 +217,19 @@ static char kInfoGlassKey, kInfoDimKey;
     _picture.clipsToBounds = YES;
     _picture.hidden = YES;
     [self addSubview:_picture];
+
+    // Verified badge: Spotify green circle with checkmark
+    _verifiedBadge = [UIView new];
+    _verifiedBadge.backgroundColor = [UIColor colorWithRed:29.0/255.0 green:185.0/255.0 blue:84.0/255.0 alpha:1.0];
+    _verifiedBadge.layer.cornerRadius = 14;
+    _verifiedBadge.layer.borderWidth = 2;
+    _verifiedBadge.layer.borderColor = [UIColor colorWithRed:29.0/255.0 green:185.0/255.0 blue:84.0/255.0 alpha:0.4].CGColor;
+    _verifiedBadge.hidden = YES;
+    _verifiedBadge.userInteractionEnabled = YES;
+    [self addSubview:_verifiedBadge];
+    UITapGestureRecognizer *badgeTap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(sgr_verifiedBadgeTapped)];
+    badgeTap.numberOfTapsRequired = 2;
+    [_verifiedBadge addGestureRecognizer:badgeTap];
 
     _shuffle = [[SGRMirrorButton alloc] initWithFrame:CGRectZero];
     _shuffle.fallbackGlyph = _shuffleGlyph = [UIImage systemImageNamed:@"shuffle"];
@@ -280,6 +295,36 @@ static char kInfoGlassKey, kInfoDimKey;
     }
     SGRAnimate(SGRMotionFade, fade, faded);
     SGRAnimateLayout(self, ^{ [self layoutIfNeeded]; }, nil);
+}
+
+- (void)showVerifiedBadge:(BOOL)verified {
+    if (_verified == verified) return;
+    _verified = verified;
+    _verifiedBadge.hidden = !verified;
+    if (verified) {
+        // Add checkmark icon
+        if (_verifiedBadge.subviews.count == 0) {
+            UIImageView *checkmark = [UIImageView new];
+            checkmark.image = [UIImage systemImageNamed:@"checkmark.seal.fill"];
+            checkmark.tintColor = UIColor.whiteColor;
+            checkmark.contentMode = UIViewContentModeScaleAspectFit;
+            checkmark.userInteractionEnabled = NO;
+            [self->_verifiedBadge addSubview:checkmark];
+        }
+    }
+    [self setNeedsLayout];
+}
+
+- (void)sgr_verifiedBadgeTapped {
+    // Double-tap shows a fun message
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"" message:@"verified artist :)" preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+
+    UIViewController *presenter = self;
+    while (presenter && ![presenter isKindOfClass:UIViewController.class]) {
+        presenter = presenter.nextResponder;
+    }
+    if (presenter) [presenter presentViewController:alert animated:YES completion:nil];
 }
 
 // The space under a line: a picture needs more room under it than a line of text does.
@@ -595,6 +640,21 @@ static char kInfoGlassKey, kInfoDimKey;
         if (label == _title && _titleImage) {
             _logo.frame = CGRectMake(round((width - size.width) / 2), y, size.width, height);
             _logo.accessibilityLabel = _title.text;
+        }
+        if (label == _title && _verified && !_verifiedBadge.hidden) {
+            // Position verified badge to the right of the title
+            CGFloat badgeSize = 28;
+            CGFloat titleCenterX = CGRectGetMidX(label.frame);
+            CGFloat titleRight = CGRectGetMaxX(label.frame);
+            _verifiedBadge.frame = CGRectMake(titleRight + 8, y + (height - badgeSize) / 2, badgeSize, badgeSize);
+            // Position checkmark inside badge
+            if (_verifiedBadge.subviews.count > 0) {
+                UIImageView *checkmark = _verifiedBadge.subviews.firstObject;
+                CGFloat iconSize = 18;
+                checkmark.frame = CGRectMake((_verifiedBadge.bounds.size.width - iconSize) / 2,
+                                            (_verifiedBadge.bounds.size.height - iconSize) / 2,
+                                            iconSize, iconSize);
+            }
         }
         y += height;
         previous = label;

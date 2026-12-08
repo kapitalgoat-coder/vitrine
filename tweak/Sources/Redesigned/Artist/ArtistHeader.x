@@ -37,6 +37,8 @@
 #import "Shared/Player/PlayerState.h"
 #import "Redesigned/Album/Album.h"
 #import "Artist.h"
+// Artist video: cinematic profile video from Apple Music
+#import "ArtistVideo.x"
 
 // The dissolve and the scrim are the Kit's stretching hero's (SGRStretchHero.h), the playlist's and the album's.
 // A photo bright across its top (a white studio wall) turned the pinned Back and ⋯ into white discs with their white glyphs
@@ -50,7 +52,7 @@ static const CGFloat kBar = 100, kFade = 150;
 
 static char kInfoKey, kHeroKey, kHeroHeightKey, kContainerHeightKey, kRowWatchedKey, kSizeKey;
 static char kTitleKey, kMetaKey, kPlayKey, kFollowKey, kArtworkKey, kMoreKey, kMoreButtonKey;
-static char kDownloadsKey;
+static char kDownloadsKey, kVerifiedBadgeKey;
 
 @interface SGRArtistDownloadsContext : NSObject
 @property (nonatomic, copy) NSString *uri, *name;
@@ -74,6 +76,16 @@ static NSString *exactArtistURI(NSString *value) {
 // These are the same verified identity sources ArtistFollow.x uses: spt_pageURI
 // on the owning controller, or Components.UI.ContextMenuButton-<artist id> from
 // this header. No artist is inferred from its display name or the playing song.
+
+// Whether the artist is verified: Spotify's badge has "Verified by Spotify" or similar text.
+static BOOL artistIsVerified(UIView *header) {
+    UIView *badge = SGRFindByIdentifier(header, @"ImageHeaderView.VerifiedBadge", &kVerifiedBadgeKey);
+    if (!badge) return NO;
+    NSString *text = firstText(badge);
+    return text && ([text rangeOfString:@"verified" options:NSCaseInsensitiveSearch].location != NSNotFound
+                   || [text rangeOfString:@"Verified" options:NSCaseInsensitiveSearch].location != NSNotFound);
+}
+
 static void (^artistDownloads(SGRHeaderInfo *info, UIView *page, UIView *more, NSString *name))(void) {
     if (!SGPixieCanShowArtistDownloads()) return nil;
     SGRArtistDownloadsContext *context = objc_getAssociatedObject(info, &kDownloadsKey);
@@ -352,6 +364,13 @@ static void applyHero(UIView *container, UIView *artwork, CGFloat bottom) {
     hero.restHeight = height;
     [hero sgr_place];
     [hero followArtwork:photoIn(artwork)];
+
+    // Apply cinematic video if enabled
+    NSString *artistID = artistIDOf(containerOf(container));
+    NSString *artistName = firstText(SGRFindByIdentifier(container, @"Encore.AdaptiveTitle", &kTitleKey));
+    if (artistID && artistName) {
+        applyArtistVideo(container, container, artistID, artistName);
+    }
 }
 
 #pragma mark - the header's pass
@@ -461,6 +480,9 @@ static void applyHeader(UIView *header, BOOL full) {
     UIView *listeners = SGRFindByIdentifier(header, @"Components.Header.UI.Metadata", &kMetaKey);
     NSString *name = firstText(title) ?: firstText(bar);
     full |= [info showTitle:name creator:nil length:firstText(listeners) about:nil];
+    // Show verified badge next to artist name
+    BOOL verified = artistIsVerified(header);
+    [info showVerifiedBadge:verified];
     // Play's glyph and word are drawn in the field's color, which lands whenever the photo's has been read.
     UIColor *fieldColor = SGRArtistFieldColor(container);
     full |= ![fieldColor isEqual:info.handedPlayColor];

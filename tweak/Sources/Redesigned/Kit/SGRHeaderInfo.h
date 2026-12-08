@@ -78,6 +78,8 @@ UIControl *SGRHeaderDownloadControl(UIView *header);
 // A picture drawn in the title's place, such as an artist's logo; the title stays its spoken name. nil
 // draws the title again.
 - (void)showTitleImage:(UIImage *)image;
+// Whether a verified badge is shown next to the title. YES shows the badge, NO hides it.
+- (void)showVerifiedBadge:(BOOL)verified;
 // A long press of the name, or of the picture in its place, shows this menu; nil from the block, or no block, leaves
 // the touch to the page. Set once, before the first touch.
 @property (nonatomic, copy) UIMenu *(^titleMenu)(void);

@@ -58,6 +58,9 @@ typedef NS_ENUM(NSInteger, SGMotionShape) {
 // `pixels` is the width it is shown at; the closest stream at or above it is downloaded.
 void SGMotionAlbumCover(NSString *artist, NSString *album, SGMotionShape shape, CGFloat pixels,
                         void (^done)(NSURL *file));
+// Apple Music's artist video (cinematic profile video), as a local file, or nil. `done` runs on the main queue.
+// `pixels` is the width it is shown at; the closest stream at or above it is downloaded.
+void SGMotionArtistVideo(NSString *artist, CGFloat pixels, void (^done)(NSURL *file));
 
 // The editions of the album that have an animated cover of their own, by the catalog's names (Midnights, Midnights
 // (3am Edition)), or nil when the catalog could not be asked. One search each call, so call it for a person's choice
